@@ -1,0 +1,28 @@
+{
+    "Latency": [
+        0,
+        0
+    ],
+    "MinervaConfig": {
+        "Protocol": "Minerva",
+        "IsolationLevel": "SER",
+        "SolverExact": true,
+        "LocalEpochInterval": 5,
+        "CoordinatorGlobalEpochInterval": 10,
+        "SerReordering": false,
+        "ReadOnlyAutoDetect": false,
+        "FastPathCommit": false,
+        "UseCRDT": false
+    },
+    "BenchmarkConfig": {
+        "benchmark_type": "TPCC",
+        "duration": 30,
+        "clients": 1000,
+        "txn_s": 500,
+        "servers": 5
+    },
+    "TPCCConfig": {
+        "NumWarehouse": 100,
+        "warmupInSeconds": 10
+    }
+}

@@ -1,0 +1,106 @@
+// ============================================================================
+// Documented experiment template for run_exp.py
+// ============================================================================
+//
+// run_exp.py loads STRICT JSON (no comments). To use this file, copy it and
+// delete every line starting with // (the rest is valid JSON), then point the
+// script at your copy:
+//
+//   cp example_exp_config.json my_exp.json    # then delete the // lines
+//   ./run_exp.py my_exp.json ips.txt          # default: 5 reps per data point
+//   ./run_exp.py my_exp.json ips.txt --single # 1 rep (quick sanity check)
+//   ./run_exp.py my_exp.json ips.txt --probe  # sweep clients 200..1200, 1 rep each
+//   ./run_exp.py my_exp.json ips.txt --auto   # probe best clients, then 5 reps
+//
+//   ips.txt holds one server IP per line. The first N lines are used, where N is
+//   the "servers" count below; the client connects to each as <ip>:5000.
+//   Results land in results/<template>_<timestamp>/ together with a summary.csv.
+//
+// HOW SWEEPS WORK
+//   Make exactly ONE field below a JSON list to sweep it: the script runs one
+//   experiment per value. Set at most one list -- if several are lists only the
+//   first (in the order below) is swept. No list at all runs a single experiment.
+//   Sweepable fields:
+//     BenchmarkConfig: servers, clients, txn_s
+//     YCSBConfig:      YCSB_type, contention_ratio
+//     MinervaConfig:   any scalar field below
+//     top-level "Latency" as a LIST OF PAIRS (see the bottom of this file)
+//   A top-level "Latency" set to a SINGLE pair (e.g. [100, 20]) is not a sweep;
+//   it is a constant delay applied to every experiment, so it composes with a
+//   sweep field above (e.g. sweep clients while holding 100ms/20ms latency).
+//
+//   ReplicaPriority, DatabaseToLoad and the storage path of the generated server
+//   config are filled in by the script, so only the tuning knobs belong here.
+{
+    // ---- Server / protocol knobs (-> scripts/configs/minerva_config.json) ----
+    // Every field is optional; an omitted field falls back to the default shown.
+    "MinervaConfig": {
+        // "Minerva" (default epoch-based OCC), "2pl", or "occ"
+        "Protocol": "Minerva",
+        // Minerva only: "SER" (default), "SI", "RC", "RU"
+        "IsolationLevel": "SER",
+        // true = exact ILP MWIS solver, false = greedy heuristic
+        "SolverExact": false,
+        // ms between local batch seals
+        "LocalEpochInterval": 5,
+        // ms between global consistent cuts
+        "CoordinatorGlobalEpochInterval": 15,
+        // Aria-inspired optimizations (Minerva only, all default false):
+        // SER only: order txns at batch start, drop read-write edges
+        "SerReordering": false,
+        // commit read-only-snapshot txns trivially
+        "ReadOnlyAutoDetect": false,
+        // ACK qualifying txns once their batch is Available
+        "FastPathCommit": false,
+        // CRDT fast-path for TPC-C (SER only)
+        "UseCRDT": false
+    },
+
+    // ---- Workload driver knobs (-> per-experiment client config) -------------
+    "BenchmarkConfig": {
+        // "YCSB" or "TPCC" (picks the matching *Config block below)
+        "benchmark_type": "YCSB",
+        // measured run length, seconds
+        "duration": 20,
+        // cluster size = first N IPs from ips.txt
+        "servers": 3,
+        // Load model -- set exactly one of clients / txn_s > 0:
+        // closed-loop concurrency (swept in this example)
+        "clients": [200, 400, 600, 800, 1000],
+        // open-loop target txn/s; "clients" wins if both > 0
+        "txn_s": 0
+    },
+
+    // ---- YCSB workload (used when benchmark_type == "YCSB") ------------------
+    "YCSBConfig": {
+        // workload mix: A, B, C, D, or F
+        "YCSB_type": "A",
+        // 0 = uniform keys .. 1 = always hit the hot key
+        "contention_ratio": 0,
+        // operations per transaction
+        "transaction_size": 10,
+        "key_size": 10,
+        "value_size": 1000,
+        // rows pre-loaded into the database
+        "record_count": 1000000
+    },
+
+    // ---- TPCC workload (used when benchmark_type == "TPCC") ------------------
+    // Ignored while benchmark_type is "YCSB"; kept here so you can switch easily.
+    "TPCCConfig": {
+        // database size / contention (fewer = hotter)
+        "NumWarehouse": 100,
+        // unmeasured warm-up before the timed run
+        "warmupInSeconds": 10
+    }
+
+    // ---- Optional: network latency (applied via network_sim.sh) -------------
+    // Add a top-level "Latency" key (sibling of the blocks above). Two forms,
+    // mirroring how every other field works (scalar = constant, list = sweep):
+    //   Constant  "Latency": [delay_ms, jitter_ms]  -- e.g. [100, 20]
+    //     one fixed delay applied to EVERY experiment; composes with a sweep
+    //     field above (e.g. a clients sweep at a held 100ms/20ms latency).
+    //   Sweep     "Latency": [[d, j], [d, j], ...]  -- e.g. [[0,0],[20,2],[50,5]]
+    //     one experiment per pair; only when it is the ONLY list in the config.
+    // Put a comma after the "TPCCConfig" block, then add one of the above.
+}

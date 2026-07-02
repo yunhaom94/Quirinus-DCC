@@ -1,0 +1,29 @@
+{
+    "Latency": [0,0],
+    "MinervaConfig": {
+        "Protocol": "occ",
+        "IsolationLevel": "SER",
+        "SolverExact": true,
+        "LocalEpochInterval": 5,
+        "CoordinatorGlobalEpochInterval": 10,
+        "SerReordering": false,
+        "ReadOnlyAutoDetect": false,
+        "FastPathCommit": false,
+        "UseCRDT": false
+    },
+    "BenchmarkConfig": {
+        "benchmark_type": "YCSB",
+        "duration": 30,
+        "clients": [5,10,50,100],
+        "txn_s": 1,
+        "servers": 5
+    },
+    "YCSBConfig": {
+        "YCSB_type": "A",
+        "contention_ratio": 1.5,
+        "transaction_size": 10,
+        "key_size": 10,
+        "value_size": 1000,
+        "record_count": 10000000
+        }
+}

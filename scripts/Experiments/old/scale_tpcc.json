@@ -1,0 +1,17 @@
+{
+    "MinervaConfig": {
+        "SolverExact": true,
+        "LocalEpochInterval": 5,
+        "CoordinatorGlobalEpochInterval": 15
+    },
+
+    "BenchmarkConfig": {
+        "benchmark_type": "TPCC",
+        "duration": 30,
+        "clients": 800,
+        "servers": [3,6,9,12,15]
+    },
+    "TPCCConfig": {
+        "NumWarehouse": 100
+    }
+}

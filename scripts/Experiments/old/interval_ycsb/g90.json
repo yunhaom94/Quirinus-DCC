@@ -1,0 +1,22 @@
+{
+    "MinervaConfig": {
+        "SolverExact": true,
+        "LocalEpochInterval": [15, 30, 45, 60, 75, 90],
+        "CoordinatorGlobalEpochInterval": 90
+    },
+
+    "BenchmarkConfig": {
+        "benchmark_type": "YCSB",
+        "duration": 30,
+        "clients": 1500,
+        "servers": 3
+    },
+    "YCSBConfig": {
+        "YCSB_type": "A",
+        "contention_ratio": 0,
+        "transaction_size": 10,
+        "key_size": 10,
+        "value_size": 1000,
+        "record_count": 10000000
+        }
+}
